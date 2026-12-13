@@ -5,17 +5,33 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, macos-15, macos-14, macos-13]
+        os: [macos-latest, macos-15, macos-14]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - name: Show SDK
-        run: ls -la && xcrun --sdk iphoneos --show-sdk-path
-      - name: Fix install_name
-      - name: Build
-        run: bash ./build.sh libAppCore.dylib
+      - name: Show env
+        run: |
+          uname -a
+          xcrun --sdk iphoneos --show-sdk-path
+          ls -la
+      - name: Build dylib
+        run: |
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          xcrun --sdk iphoneos clang -arch arm64 \
+            -miphoneos-version-min=14.0 \
+            -isysroot "$SDK" \
+            -fobjc-arc -O2 -fvisibility=hidden \
+            -dynamiclib \
+            -framework Foundation -framework UIKit \
+            -install_name @executable_path/libAppCore.dylib \
+            -o libAppCore.dylib \
+            DeviceSpoof.m fishhook_min.c
+          codesign -f -s - libAppCore.dylib || true
+          ls -la libAppCore.dylib
+          file libAppCore.dylib
       - uses: actions/upload-artifact@v4
         with:
           name: libAppCore-${{ matrix.os }}
           path: libAppCore.dylib
+          if-no-files-found: error
 
