@@ -2,21 +2,14 @@ name: build
 on: [push, workflow_dispatch]
 jobs:
   dylib:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest, macos-15, macos-14]
-    runs-on: ${{ matrix.os }}
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Show env
-        run: |
-          uname -a
-          xcrun --sdk iphoneos --show-sdk-path
-          ls -la
       - name: Build dylib
         run: |
+          set -o pipefail
           SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          echo "SDK=$SDK"
           xcrun --sdk iphoneos clang -arch arm64 \
             -miphoneos-version-min=14.0 \
             -isysroot "$SDK" \
@@ -25,13 +18,20 @@ jobs:
             -framework Foundation -framework UIKit \
             -install_name @executable_path/libAppCore.dylib \
             -o libAppCore.dylib \
-            DeviceSpoof.m fishhook_min.c
+            DeviceSpoof.m fishhook_min.c 2>&1 | tee build.log
           codesign -f -s - libAppCore.dylib || true
-          ls -la libAppCore.dylib
           file libAppCore.dylib
+      - name: In loi ra summary
+        if: failure()
+        run: |
+          {
+            echo '### Loi build'
+            echo '```'
+            tail -n 60 build.log || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
-          name: libAppCore-${{ matrix.os }}
+          name: libAppCore
           path: libAppCore.dylib
           if-no-files-found: error
-
