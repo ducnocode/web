@@ -1,0 +1,10 @@
+{
+    Filter = {
+        Bundles = (
+            "com.zhiliaoapp.musically",
+            "com.ss.iphone.ugc.Aweme",
+            "com.zhiliaoapp.musically.go",
+            "com.zhiliaoapp.musically.nova"
+        );
+    };
+}

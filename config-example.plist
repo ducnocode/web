@@ -1,0 +1,13 @@
+{
+    Machine = "iPhone19,4";
+    HWModel = "D94AP";
+    ProductName = "iPhone 18 Pro Max";
+    HardwarePlatform = "";
+    RAMBytes = 8589934592;
+    NCPU = 6;
+    ScreenW = 1320;
+    ScreenH = 2868;
+    ScreenScale = 3;
+    DeviceName = "iPhone";
+    OSVersion = "";
+}

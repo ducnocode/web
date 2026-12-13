@@ -1,0 +1,9 @@
+Package: com.zaka.devicespoof
+Name: DeviceSpoof (TikTok)
+Version: 1.0.0
+Architecture: iphoneos-arm
+Description: Fake iPhone model / RAM / screen size for TikTok so it reads another device.
+Maintainer: zaka
+Author: zaka
+Section: Tweaks
+Depends: mobilesubstrate
